@@ -1,0 +1,23 @@
+# Generated Xcode project (use `xcodegen generate --spec App/project.yml`)
+App/*.xcodeproj/
+App/*.xcworkspace/
+
+# Swift / Xcode build artifacts
+.build/
+.swiftpm/
+build/
+DerivedData/
+*.xcuserstate
+*.xccheckout
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# OS & editor files
+.DS_Store
+*.swp
+*~
+.vscode/
+.idea/

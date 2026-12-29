@@ -1,0 +1,16 @@
+name: PR title
+
+# The PR title becomes the squash commit and the release-note entry.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  pr-title:
+    name: pr-title
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: LeonHorner/gantryline/pr-title@a37b6dec39038def13b4bd30d2cd077a40ff5611 # v1.5.1

@@ -1,9 +1,6 @@
 import Foundation
-import ImpulseGateCore
-
-#if canImport(FoundationModels)
 import FoundationModels
-#endif
+import ImpulseGateCore
 
 public enum GatekeeperAvailability: Sendable, Equatable {
     case available
@@ -25,7 +22,6 @@ public protocol LocalGatekeeperEngine: Sendable {
     ) async throws -> GatekeeperDecision
 }
 
-#if canImport(FoundationModels)
 @Generable
 struct RawGatekeeperOutput: Sendable {
     @Guide(description: "One of: grantPass, hold, askFollowUp")
@@ -37,13 +33,11 @@ struct RawGatekeeperOutput: Sendable {
     @Guide(description: "Short reply to the user in 1-3 sentences")
     var reply: String
 }
-#endif
 
 public struct FoundationModelsGatekeeperEngine: LocalGatekeeperEngine {
     public init() {}
 
     public func availability() -> GatekeeperAvailability {
-        #if canImport(FoundationModels)
         switch SystemLanguageModel.default.availability {
         case .available:
             return .available
@@ -56,9 +50,6 @@ public struct FoundationModelsGatekeeperEngine: LocalGatekeeperEngine {
         case .unavailable:
             return .unavailable
         }
-        #else
-        return .unavailable
-        #endif
     }
 
     public func evaluate(
@@ -68,7 +59,6 @@ public struct FoundationModelsGatekeeperEngine: LocalGatekeeperEngine {
         followUpsUsed: Int,
         languageCode: String
     ) async throws -> GatekeeperDecision {
-        #if canImport(FoundationModels)
         let instructions = GatekeeperPromptBuilder.systemInstructions(
             config: config,
             now: now,
@@ -96,13 +86,5 @@ public struct FoundationModelsGatekeeperEngine: LocalGatekeeperEngine {
             minutes: output.minutes,
             reply: output.reply
         )
-        #else
-        let limits = PolicyLimits.forStrictness(config.gatekeeper.strictness)
-        return GatekeeperDecision(
-            kind: .hold,
-            minutes: limits.defaultHoldMinutes,
-            reply: "On-device Apple Intelligence is unavailable on this build."
-        )
-        #endif
     }
 }

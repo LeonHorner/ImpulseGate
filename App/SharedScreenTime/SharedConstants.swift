@@ -9,19 +9,19 @@ public enum ImpulseGateSharedConstants {
 }
 
 extension ManagedSettingsStore.Name {
-    public static let limits = Self("impulsegate.limits")
-    public static let bedtime = Self("impulsegate.bedtime")
-    public static let focus = Self("impulsegate.focus")
-    public static let protection = Self("impulsegate.protection")
+    public static var limits: Self { Self("impulsegate.limits") }
+    public static var bedtime: Self { Self("impulsegate.bedtime") }
+    public static var focus: Self { Self("impulsegate.focus") }
+    public static var protection: Self { Self("impulsegate.protection") }
 }
 
 extension DeviceActivityName {
-    public static let dailyLimits = Self("impulsegate.dailyLimits")
-    public static let bedtime = Self("impulsegate.bedtime")
-    public static let activePass = Self("impulsegate.activePass")
-    public static let focusSession = Self("impulsegate.focusSession")
+    public static var dailyLimits: Self { Self("impulsegate.dailyLimits") }
+    public static var bedtime: Self { Self("impulsegate.bedtime") }
+    public static var activePass: Self { Self("impulsegate.activePass") }
+    public static var focusSession: Self { Self("impulsegate.focusSession") }
 }
 
 extension DeviceActivityEvent.Name {
-    public static let dailyLimitReached = Self("impulsegate.dailyLimitReached")
+    public static var dailyLimitReached: Self { Self("impulsegate.dailyLimitReached") }
 }

@@ -80,7 +80,12 @@ struct FocusSessionView: View {
             }
 
             if selectedMode == .custom {
-                Stepper("Duration: \(customMinutes) min", value: $customMinutes, in: 5...180, step: 5)
+                Stepper(
+                    "Duration: \(customMinutes) min",
+                    value: $customMinutes,
+                    in: 5...180,
+                    step: 5
+                )
             }
 
             Button("Start Focus Blocking") {

@@ -15,7 +15,9 @@ final class ImpulseShieldConfigurationProvider: ShieldConfigurationDataSource {
         shielding application: Application,
         in category: ActivityCategory
     ) -> ShieldConfiguration {
-        makeConfiguration(subject: application.localizedDisplayName ?? category.localizedDisplayName)
+        makeConfiguration(
+            subject: application.localizedDisplayName ?? category.localizedDisplayName
+        )
     }
 
     override func configuration(shielding webDomain: WebDomain) -> ShieldConfiguration {

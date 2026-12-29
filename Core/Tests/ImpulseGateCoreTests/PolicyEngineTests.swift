@@ -42,7 +42,11 @@ struct PolicyEngineTests {
         let now = Self.date(hour: 12, minute: 0)
         let current = AppRuleConfig(
             dailyLimitMinutes: 45,
-            gatekeeper: GatekeeperProfile(name: "Atlas", personality: .direct, strictness: .mindful),
+            gatekeeper: GatekeeperProfile(
+                name: "Atlas",
+                personality: .direct,
+                strictness: .mindful
+            ),
             protection: ProtectionSettings(
                 denyAppRemoval: false,
                 requireAutomaticDateAndTime: false

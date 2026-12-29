@@ -49,10 +49,11 @@ public final class SharedStateStore: Sendable {
         ) {
             self.fileURL = containerURL.appendingPathComponent("impulsegate-state.json")
         } else {
-            let fallbackDir = FileManager.default.urls(
-                for: .applicationSupportDirectory,
-                in: .userDomainMask
-            ).first ?? FileManager.default.temporaryDirectory
+            let fallbackDir =
+                FileManager.default.urls(
+                    for: .applicationSupportDirectory,
+                    in: .userDomainMask
+                ).first ?? FileManager.default.temporaryDirectory
             self.fileURL = fallbackDir.appendingPathComponent("impulsegate-state.json")
         }
     }

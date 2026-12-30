@@ -1,0 +1,366 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Active Session" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Aktive Sitzung" } }
+      }
+    },
+    "Activate Emergency Pass" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Notfall-Pass aktivieren" } }
+      }
+    },
+    "Add" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Hinzufügen" } }
+      }
+    },
+    "Add alternative (e.g. 10 min walk)" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Alternative hinzufügen (z. B. 10 Min spazieren)" } }
+      }
+    },
+    "Apps Blocked During Focus" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Blockierte Apps im Fokus" } }
+      }
+    },
+    "Bedtime mode active" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Schlafenszeit aktiv" } }
+      }
+    },
+    "Bedtime Rule" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Schlafenszeit-Regel" } }
+      }
+    },
+    "Blocked Apps & Daily Limit" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Blockierte Apps & Tageslimit" } }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Abbrechen" } }
+      }
+    },
+    "Cancel pending change" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Ausstehende Änderung abbrechen" } }
+      }
+    },
+    "Cancel pending rule loosening?" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Geplante Lockerung abbrechen?" } }
+      }
+    },
+    "Check-In" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Check-in" } }
+      }
+    },
+    "Choose apps in Rules" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Apps unter Regeln wählen" } }
+      }
+    },
+    "Choose Focus Apps" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Fokus-Apps wählen" } }
+      }
+    },
+    "Custom" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Benutzerdefiniert" } }
+      }
+    },
+    "Daily limit" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Tageslimit" } }
+      }
+    },
+    "Dashboard" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Übersicht" } }
+      }
+    },
+    "Default" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Standard" } }
+      }
+    },
+    "Direct" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Direkt" } }
+      }
+    },
+    "Duration" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Dauer" } }
+      }
+    },
+    "Emergency Pass" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Notfall-Pass" } }
+      }
+    },
+    "Emergency Pass active" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Notfall-Pass aktiv" } }
+      }
+    },
+    "Emergency Unlock Duration" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Notfall-Freigabedauer" } }
+      }
+    },
+    "Enable Apple Intelligence in iOS Settings to chat with your on-device gatekeeper." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Aktiviere Apple Intelligence in den iOS-Einstellungen, um mit deinem lokalen Gatekeeper zu chatten." } }
+      }
+    },
+    "Enable Bedtime" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Schlafenszeit aktivieren" } }
+      }
+    },
+    "Enable Screen Time" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Bildschirmzeit aktivieren" } }
+      }
+    },
+    "End" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Ende" } }
+      }
+    },
+    "End Session" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Sitzung beenden" } }
+      }
+    },
+    "Focus" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Fokus" } }
+      }
+    },
+    "Gatekeeper name" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Name des Gatekeepers" } }
+      }
+    },
+    "Gatekeeper Pass active" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Gatekeeper-Pass aktiv" } }
+      }
+    },
+    "Gatekeeper Personalization" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Gatekeeper-Personalisierung" } }
+      }
+    },
+    "Gentle" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Sanft" } }
+      }
+    },
+    "Goal & Alternatives" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Ziel & Alternativen" } }
+      }
+    },
+    "Grant Screen Time permission so ImpulseGate can shield selected apps." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Erlaube Bildschirmzeit-Zugriff, damit ImpulseGate ausgewählte Apps sperren kann." } }
+      }
+    },
+    "Humorous" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Humorvoll" } }
+      }
+    },
+    "If empty, your default blocked apps are shielded during focus sessions." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Falls leer, werden während Fokus-Sitzungen deine regulär blockierten Apps gesperrt." } }
+      }
+    },
+    "If you request to loosen your rules again later, a new 24-hour waiting period will start." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Wenn du deine Regeln später erneut lockern möchtest, beginnt eine neue 24-Stunden-Wartezeit." } }
+      }
+    },
+    "Lock again now" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Jetzt wieder sperren" } }
+      }
+    },
+    "Mode" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Modus" } }
+      }
+    },
+    "No apps selected yet" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Noch keine Apps ausgewählt" } }
+      }
+    },
+    "None" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Keine" } }
+      }
+    },
+    "On-device Foundation Models are unavailable on this device. Focus Sessions and Emergency Pass remain available." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Lokale Foundation Models sind auf diesem Gerät nicht verfügbar. Fokus-Sitzungen und der Notfall-Pass funktionieren weiterhin." } }
+      }
+    },
+    "Pause" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Pausieren" } }
+      }
+    },
+    "Pending Rule Loosening" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Geplante Regel-Lockerung" } }
+      }
+    },
+    "Personal goal (e.g. sleep earlier)" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Persönliches Ziel (z. B. früher schlafen)" } }
+      }
+    },
+    "Personality" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Persönlichkeit" } }
+      }
+    },
+    "Pick the distracting apps or categories you want ImpulseGate to guard." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Wähle die ablenkenden Apps oder Kategorien aus, die ImpulseGate schützen soll." } }
+      }
+    },
+    "Prevent app removal" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "App-Löschen verhindern" } }
+      }
+    },
+    "Protection active" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Schutz aktiv" } }
+      }
+    },
+    "Quick Actions" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Schnellaktionen" } }
+      }
+    },
+    "Recent Check-Ins" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Letzte Check-ins" } }
+      }
+    },
+    "Require automatic date & time" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Automatische Uhrzeit erzwingen" } }
+      }
+    },
+    "Reset" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Zurücksetzen" } }
+      }
+    },
+    "Resume" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Fortsetzen" } }
+      }
+    },
+    "Rules" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Regeln" } }
+      }
+    },
+    "Save Rule Changes" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Regeländerungen speichern" } }
+      }
+    },
+    "Screen Time access required" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Bildschirmzeit-Zugriff erforderlich" } }
+      }
+    },
+    "Select Apps & Categories" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Apps & Kategorien wählen" } }
+      }
+    },
+    "Send message" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Nachricht senden" } }
+      }
+    },
+    "Start" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Beginn" } }
+      }
+    },
+    "Start Focus Blocking" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Fokus-Blockierung starten" } }
+      }
+    },
+    "Start Focus Session" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Fokus-Sitzung starten" } }
+      }
+    },
+    "State your reason..." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Begründe kurz..." } }
+      }
+    },
+    "Strictness" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Strenge" } }
+      }
+    },
+    "Strictness (1–5)" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Strengegrad (1–5)" } }
+      }
+    },
+    "Tamper Protection" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Manipulationsschutz" } }
+      }
+    },
+    "The on-device Apple Intelligence model is still preparing." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Das lokale Apple-Intelligence-Modell wird noch vorbereitet." } }
+      }
+    },
+    "Tightening rules applies immediately. Loosening strictness, limits, bedtime, or protection waits 24 hours. For maximum protection, set a Screen Time passcode in iOS Settings." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Verschärfungen gelten sofort. Lockerungen von Strenge, Limits, Schlafenszeit oder Schutz warten 24 Stunden. Für maximalen Schutz lege einen Bildschirmzeit-Code in den iOS-Einstellungen fest." } }
+      }
+    },
+    "Unlocks blocked apps immediately without AI review. Uninstall and clock protection remain active." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Entsperrt blockierte Apps sofort ohne KI-Prüfung. Deinstallations- und Uhrzeit-Schutz bleiben aktiv." } }
+      }
+    },
+    "Why do you want to open a blocked app right now?" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Warum möchtest du die blockierte App gerade öffnen?" } }
+      }
+    },
+    "Your gatekeeper uses your goal and alternatives to suggest better options during check-ins." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Dein Gatekeeper nutzt dein Ziel und deine Alternativen für passende Vorschläge beim Check-in." } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

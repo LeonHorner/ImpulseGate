@@ -1,0 +1,209 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    outputs:
+      core: ${{ github.event_name == 'pull_request' && steps.filter.outputs.core == 'true' || github.event_name == 'push' && steps.reuse.outputs.reused != 'true' }}
+      app: ${{ github.event_name == 'pull_request' && steps.filter.outputs.app == 'true' || github.event_name == 'push' && steps.reuse.outputs.reused != 'true' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Match changed files to jobs
+        id: filter
+        run: |
+          matches() {
+            if grep -qE "$1" <<< "$files"; then
+              echo true
+            else
+              echo false
+            fi
+          }
+          files=$(git diff --name-only --no-renames HEAD^1 HEAD)
+          echo "$files"
+          ci='^\.github/workflows/ci\.yml$'
+          {
+            echo "core=$(matches "^Core/|$ci")"
+            echo "app=$(matches "^(App|Core)/|$ci")"
+          } | tee -a "$GITHUB_OUTPUT"
+      - name: Look for the result of the merged pull request
+        id: reuse
+        uses: LeonHorner/gantryline/reuse-checks@a37b6dec39038def13b4bd30d2cd077a40ff5611 # v1.5.1
+        with:
+          jobs: |
+            Core tests
+            Swift format
+            App build
+
+  core:
+    # Domain logic stays free of Apple-only frameworks and runs on Linux.
+    name: Core tests
+    needs: changes
+    if: needs.changes.outputs.core == 'true'
+    runs-on: ubuntu-24.04
+    container: swift:6.4-noble
+    defaults:
+      run:
+        working-directory: Core
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Show toolchain
+        run: swift --version
+      - name: Build without warnings
+        run: swift build -Xswiftc -warnings-as-errors
+      - name: Test
+        run: swift test
+
+  swift-format:
+    name: Swift format
+    needs: changes
+    if: needs.changes.outputs.core == 'true' || needs.changes.outputs.app == 'true'
+    runs-on: ubuntu-24.04
+    container: swift:6.4-noble
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: swift format lint --strict --parallel --recursive Core App
+
+  app:
+    # Generates the Xcode project from App/project.yml, builds the app and all
+    # extensions without signing, and runs unit tests on the iOS Simulator.
+    name: App build
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Show toolchain
+        run: xcodebuild -version
+      - name: Pick an iPhone Simulator
+        run: |
+          SIM_UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          candidates = [
+              (runtime, device["name"].endswith("e"), device["name"], device["udid"])
+              for runtime, devices in json.load(sys.stdin)["devices"].items()
+              if "iOS" in runtime
+              for device in devices
+              if "iPhone" in device["name"]
+          ]
+          print(max(candidates)[3] if candidates else "")
+          ')
+          if [ -z "$SIM_UDID" ]; then
+            echo "::error::No available iPhone Simulator found"
+            exit 1
+          fi
+          echo "Using Simulator UDID: $SIM_UDID"
+          echo "SIM_UDID=$SIM_UDID" >> "$GITHUB_ENV"
+      - name: Install XcodeGen
+        run: brew install xcodegen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_INSTALL_CLEANUP: '1'
+      - name: Generate the Xcode project
+        run: xcodegen generate --spec App/project.yml
+      - name: Build the app and its tests
+        run: |
+          xcodebuild \
+            -project App/ImpulseGate.xcodeproj \
+            -scheme ImpulseGate \
+            -destination "id=$SIM_UDID" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            build-for-testing
+      - name: Run App unit tests on the iOS Simulator
+        run: |
+          xcodebuild \
+            -project App/ImpulseGate.xcodeproj \
+            -scheme ImpulseGate \
+            -destination "id=$SIM_UDID" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            test-without-building
+
+  agent-skills:
+    name: Agent skill pointers
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+      - name: Check Claude Code skill pointers
+        run: node .agents/sync-skills.mjs --check
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: LeonHorner/gantryline/secret-scan@a37b6dec39038def13b4bd30d2cd077a40ff5611 # v1.5.1
+
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          config-file: ./.github/dependency-review-config.yml
+
+  ci:
+    # Single required status check that aggregates all jobs.
+    name: ci
+    if: always()
+    needs:
+      - changes
+      - core
+      - swift-format
+      - app
+      - agent-skills
+      - secrets
+      - dependency-review
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require all jobs to succeed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for result in $RESULTS; do
+            if [ "$result" != "success" ] && [ "$result" != "skipped" ]; then
+              echo "::error::A required job did not succeed: $RESULTS"
+              exit 1
+            fi
+          done
+          echo "All jobs succeeded or were skipped: $RESULTS"

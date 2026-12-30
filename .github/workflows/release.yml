@@ -1,0 +1,64 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: beta publishes a pre-release, stable a regular release
+        required: true
+        type: choice
+        default: beta
+        options:
+          - beta
+          - stable
+      allow_minor:
+        description: Approve a minor release
+        required: false
+        type: boolean
+        default: true
+      allow_major:
+        description: Approve a major release
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      checks: read
+      actions: read
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: plan
+        uses: LeonHorner/gantryline/release-plan@a37b6dec39038def13b4bd30d2cd077a40ff5611 # v1.5.1
+        with:
+          channel: ${{ inputs.channel }}
+          allow-minor: ${{ inputs.allow_minor }}
+          allow-major: ${{ inputs.allow_major }}
+
+  publish:
+    name: Publish
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: LeonHorner/gantryline/release-publish@a37b6dec39038def13b4bd30d2cd077a40ff5611 # v1.5.1
+        with:
+          version: ${{ needs.plan.outputs.version }}

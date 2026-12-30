@@ -37,31 +37,29 @@ interface LocalGatekeeperEngine {
 class GeminiNanoGatekeeperEngine : LocalGatekeeperEngine {
     private val client = Generation.getClient()
 
-    override suspend fun checkAvailability(): GatekeeperAvailability =
-        runCatching {
-                when (client.checkStatus()) {
-                    FeatureStatus.AVAILABLE -> GatekeeperAvailability.AVAILABLE
-                    FeatureStatus.DOWNLOADABLE -> GatekeeperAvailability.DOWNLOADABLE
-                    FeatureStatus.DOWNLOADING -> GatekeeperAvailability.DOWNLOADING
-                    else -> GatekeeperAvailability.UNAVAILABLE
-                }
-            }
-            .getOrElse { GatekeeperAvailability.UNAVAILABLE }
+    override suspend fun checkAvailability(): GatekeeperAvailability = runCatching {
+        when (client.checkStatus()) {
+            FeatureStatus.AVAILABLE -> GatekeeperAvailability.AVAILABLE
+            FeatureStatus.DOWNLOADABLE -> GatekeeperAvailability.DOWNLOADABLE
+            FeatureStatus.DOWNLOADING -> GatekeeperAvailability.DOWNLOADING
+            else -> GatekeeperAvailability.UNAVAILABLE
+        }
+    }
+        .getOrElse { GatekeeperAvailability.UNAVAILABLE }
 
-    override suspend fun downloadModel(onProgress: (Long) -> Unit): Boolean =
-        runCatching {
-                var completed = false
-                client.download().collect { status ->
-                    when (status) {
-                        is DownloadStatus.DownloadProgress -> onProgress(status.totalBytesDownloaded)
-                        is DownloadStatus.DownloadCompleted -> completed = true
-                        is DownloadStatus.DownloadFailed -> completed = false
-                        else -> Unit
-                    }
-                }
-                completed
+    override suspend fun downloadModel(onProgress: (Long) -> Unit): Boolean = runCatching {
+        var completed = false
+        client.download().collect { status ->
+            when (status) {
+                is DownloadStatus.DownloadProgress -> onProgress(status.totalBytesDownloaded)
+                is DownloadStatus.DownloadCompleted -> completed = true
+                is DownloadStatus.DownloadFailed -> completed = false
+                else -> Unit
             }
-            .getOrElse { false }
+        }
+        completed
+    }
+        .getOrElse { false }
 
     override suspend fun evaluate(
         messages: List<ChatMessage>,

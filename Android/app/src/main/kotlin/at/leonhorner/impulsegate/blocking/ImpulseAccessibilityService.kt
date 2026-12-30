@@ -48,9 +48,13 @@ class ImpulseAccessibilityService : AccessibilityService() {
                 .atStartOfDay(ZoneId.systemDefault())
                 .toInstant()
                 .toEpochMilli()
-        val stats = manager.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, startOfDay, nowEpochMillis)
+        val stats =
+            manager.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, startOfDay, nowEpochMillis)
         val totalMillis =
-            stats.orEmpty().filter { it.packageName == targetPackage }.sumOf { it.totalTimeInForeground }
+            stats
+                .orEmpty()
+                .filter { it.packageName == targetPackage }
+                .sumOf { it.totalTimeInForeground }
         return (totalMillis / 60_000L).toInt()
     }
 }

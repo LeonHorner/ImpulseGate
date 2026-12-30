@@ -20,7 +20,10 @@ object GatekeeperResponseParser {
     fun parse(rawText: String, fallbackHoldMinutes: Int): GatekeeperDecision {
         val extracted = extractJsonObject(rawText)
         if (extracted != null) {
-            val parsed = runCatching { json.decodeFromString<RawDecisionJson>(extracted) }.getOrNull()
+            val parsed = runCatching {
+                json.decodeFromString<RawDecisionJson>(extracted)
+            }
+                .getOrNull()
             if (parsed != null) {
                 val kind =
                     when (parsed.action.trim().lowercase(Locale.ROOT)) {

@@ -115,7 +115,8 @@ object PolicyEngine {
                 PendingRuleChange(
                     proposed = normalizedProposed,
                     requestedAtEpochMillis = nowEpochMillis,
-                    effectiveAtEpochMillis = nowEpochMillis + coolingOffMillis.coerceAtLeast(60_000L),
+                    effectiveAtEpochMillis =
+                        nowEpochMillis + coolingOffMillis.coerceAtLeast(60_000L),
                 )
             return RuleUpdateOutcome.ScheduledCoolingOff(current = current, pending = pending)
         }
@@ -172,7 +173,8 @@ object PolicyEngine {
             }
             GatekeeperDecisionKind.GRANT_PASS -> {
                 val inBedtime = config.bedtime.contains(nowEpochMillis, zoneId)
-                val maxAllowed = if (inBedtime) limits.bedtimeMaxPassMinutes else limits.maxPassMinutes
+                val maxAllowed =
+                    if (inBedtime) limits.bedtimeMaxPassMinutes else limits.maxPassMinutes
                 if (maxAllowed <= 0) {
                     GatekeeperDecision(
                         kind = GatekeeperDecisionKind.HOLD,
@@ -220,8 +222,9 @@ object PolicyEngine {
         nowEpochMillis: Long,
         zoneId: ZoneId = ZoneId.systemDefault(),
     ): Boolean {
-        val hasActivePass = state.activePass?.isActive(nowEpochMillis) == true
-        val hasEmergencyPass = hasActivePass && state.activePass?.isEmergency == true
+        val activePass = state.activePass?.takeIf { it.isActive(nowEpochMillis) }
+        val hasActivePass = activePass != null
+        val hasEmergencyPass = activePass?.isEmergency == true
 
         val inFocus =
             FocusSessionEngine.isActive(state.focusSession, nowEpochMillis) &&

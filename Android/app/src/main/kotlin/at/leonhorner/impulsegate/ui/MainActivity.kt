@@ -64,7 +64,6 @@ import at.leonhorner.impulsegate.ai.GatekeeperAvailability
 import at.leonhorner.impulsegate.ai.GeminiNanoGatekeeperEngine
 import at.leonhorner.impulsegate.blocking.InstalledAppInfo
 import at.leonhorner.impulsegate.blocking.PermissionHelper
-import at.leonhorner.impulsegate.core.AppRuleConfig
 import at.leonhorner.impulsegate.core.ChatRole
 import at.leonhorner.impulsegate.core.FocusMode
 import at.leonhorner.impulsegate.core.FocusSessionEngine
@@ -261,7 +260,9 @@ private fun DashboardScreen(
     ) {
         item(key = "spacer_top_$tick") { Spacer(modifier = Modifier.height(4.dp)) }
 
-        if (!hasUsage || !hasAccessibility || (state.config.protection.denyAppRemoval && !hasAdmin)) {
+        if (
+            !hasUsage || !hasAccessibility || (state.config.protection.denyAppRemoval && !hasAdmin)
+        ) {
             item {
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(
@@ -446,7 +447,8 @@ private fun DashboardScreen(
                         val isPass = entry.decision.kind == GatekeeperDecisionKind.GRANT_PASS
                         Icon(
                             imageVector =
-                                if (isPass) Icons.Default.CheckCircle else Icons.Default.HourglassTop,
+                                if (isPass) Icons.Default.CheckCircle
+                                else Icons.Default.HourglassTop,
                             contentDescription = null,
                             tint =
                                 if (isPass) {
@@ -679,7 +681,8 @@ private fun FocusScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         if (activeSession != null) {
-            val remainingSec = (FocusSessionEngine.remainingMillis(activeSession, nowMillis) / 1000L)
+            val remainingSec =
+                (FocusSessionEngine.remainingMillis(activeSession, nowMillis) / 1000L)
             val mins = remainingSec / 60L
             val secs = remainingSec % 60L
             Card(modifier = Modifier.fillMaxWidth()) {
@@ -690,7 +693,10 @@ private fun FocusScreen(
                 ) {
                     Text(
                         text = String.format(Locale.US, "%02d:%02d", mins, secs),
-                        style = MaterialTheme.typography.displayMedium.copy(fontFamily = FontFamily.Monospace),
+                        style =
+                            MaterialTheme.typography.displayMedium.copy(
+                                fontFamily = FontFamily.Monospace
+                            ),
                         maxLines = 1,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -741,7 +747,8 @@ private fun FocusScreen(
                 onClick = {
                     controller.startFocusSession(
                         mode = selectedMode,
-                        customMinutes = if (selectedMode == FocusMode.CUSTOM) customMinutes else null,
+                        customMinutes =
+                            if (selectedMode == FocusMode.CUSTOM) customMinutes else null,
                     )
                     nowMillis = controller.currentTimeMillis()
                     onStateChanged()
@@ -822,7 +829,9 @@ private fun RulesScreen(
         item {
             OutlinedTextField(
                 value = draft.gatekeeper.name,
-                onValueChange = { draft = draft.copy(gatekeeper = draft.gatekeeper.copy(name = it)) },
+                onValueChange = {
+                    draft = draft.copy(gatekeeper = draft.gatekeeper.copy(name = it))
+                },
                 label = { Text("Gatekeeper") },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
@@ -840,7 +849,9 @@ private fun RulesScreen(
                                     gatekeeper = draft.gatekeeper.copy(personality = personality)
                                 )
                         },
-                        label = { Text(personality.name.lowercase().replaceFirstChar { it.uppercase() }) },
+                        label = {
+                            Text(personality.name.lowercase().replaceFirstChar { it.uppercase() })
+                        },
                     )
                 }
             }

@@ -54,9 +54,12 @@ class PolicyEngineTest {
     @Test
     fun loweringStrictnessSchedules24HourCoolingOff() {
         val now = epochMillis(12, 0)
-        val current = AppRuleConfig(gatekeeper = GatekeeperProfile(strictness = StrictnessLevel.FIRM))
+        val current =
+            AppRuleConfig(gatekeeper = GatekeeperProfile(strictness = StrictnessLevel.FIRM))
         val proposed =
-            current.copy(gatekeeper = current.gatekeeper.copy(strictness = StrictnessLevel.BALANCED))
+            current.copy(
+                gatekeeper = current.gatekeeper.copy(strictness = StrictnessLevel.BALANCED)
+            )
 
         val outcome = PolicyEngine.requestRuleUpdate(current, proposed, now)
         assertTrue(outcome is RuleUpdateOutcome.ScheduledCoolingOff)
@@ -133,7 +136,8 @@ class PolicyEngineTest {
             )
         val prompt =
             GatekeeperPromptBuilder.buildPrompt(
-                messages = listOf(ChatMessage("1", ChatRole.USER, "Check feed", epochMillis(16, 5))),
+                messages =
+                    listOf(ChatMessage("1", ChatRole.USER, "Check feed", epochMillis(16, 5))),
                 config = config,
                 nowEpochMillis = epochMillis(16, 5),
                 followUpsUsed = 1,
@@ -170,15 +174,40 @@ class PolicyEngineTest {
                 config = AppRuleConfig(dailyLimitMinutes = 30),
                 blockedPackages = setOf("com.example.social"),
             )
-        assertFalse(PolicyEngine.shouldBlockPackage("com.example.social", baseState, 20, now, ZoneOffset.UTC))
-        assertTrue(PolicyEngine.shouldBlockPackage("com.example.social", baseState, 30, now, ZoneOffset.UTC))
+        assertFalse(
+            PolicyEngine.shouldBlockPackage(
+                "com.example.social",
+                baseState,
+                20,
+                now,
+                ZoneOffset.UTC,
+            )
+        )
+        assertTrue(
+            PolicyEngine.shouldBlockPackage(
+                "com.example.social",
+                baseState,
+                30,
+                now,
+                ZoneOffset.UTC,
+            )
+        )
 
         val withPass =
-            baseState.copy(activePass = ActivePass(now, now + 600_000L, "Message", isEmergency = false))
-        assertFalse(PolicyEngine.shouldBlockPackage("com.example.social", withPass, 40, now, ZoneOffset.UTC))
+            baseState.copy(
+                activePass = ActivePass(now, now + 600_000L, "Message", isEmergency = false)
+            )
+        assertFalse(
+            PolicyEngine.shouldBlockPackage("com.example.social", withPass, 40, now, ZoneOffset.UTC)
+        )
 
-        val withFocus = baseState.copy(focusSession = FocusSessionEngine.start(FocusMode.POMODORO_25, null, now))
-        assertTrue(PolicyEngine.shouldBlockPackage("com.example.social", withFocus, 0, now, ZoneOffset.UTC))
+        val withFocus =
+            baseState.copy(
+                focusSession = FocusSessionEngine.start(FocusMode.POMODORO_25, null, now)
+            )
+        assertTrue(
+            PolicyEngine.shouldBlockPackage("com.example.social", withFocus, 0, now, ZoneOffset.UTC)
+        )
     }
 
     @Test

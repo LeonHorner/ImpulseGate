@@ -1,41 +1,24 @@
 # ImpulseGate
 
-A native iOS Screen Time app that puts a 100% on-device AI gatekeeper in front of distracting apps. No account, no server, no telemetry: your rules, chats, and blocking state stay on your iPhone.
+Pause before you open a distracting app. ImpulseGate puts a 100% on-device AI gatekeeper in front of your blocked apps, so every unlock becomes a deliberate choice instead of a reflex.
+
+No account, no server, no subscription: your rules, conversations, and Screen Time settings never leave your iPhone.
 
 ## What it does
 
-- **App limits & blocking.** Pick apps and categories via Apple's native Screen Time APIs (`FamilyControls`, `ManagedSettings`, `DeviceActivity`) and set daily limits plus a bedtime window.
-- **On-device AI gatekeeper.** When a blocked app is shielded, request a short check-in powered by Apple's `FoundationModels` framework. Depending on your reason, the time of day, bedtime rules, and your strictness level (1–5), the gatekeeper grants a time-limited **Pass**, enforces a **Hold (Cooldown)**, or asks a brief **Follow-up** question.
-- **Personalized gatekeeper.** Give your gatekeeper a custom name, pick a personality (*Gentle*, *Direct*, or *Humorous*), and choose strictness from 1 to 5.
-- **Friction against loosening rules.** Tightening rules takes effect immediately. Loosening them (lowering strictness, raising daily limits, loosening bedtime, or disabling uninstall protection) requires a 24-hour cooling-off period.
-- **Uninstall & clock-tamper protection.** Optional `denyAppRemoval` and `requireAutomaticDateAndTime` protections via `ManagedSettings`.
-- **Emergency Pass.** Immediate unlock for a chosen duration (30 minutes to 24 hours) without AI negotiation, while keeping uninstall protection intact.
-- **Focus Sessions.** Distraction-free timer / Pomodoro sessions backed by a dedicated `ManagedSettingsStore` so focus blocks never overwrite your daily limit state.
-- **English and German** via String Catalogs.
+- **App limits & bedtime blocking.** Choose which apps and categories to limit each day, and set a bedtime window to protect your sleep.
+- **On-device AI check-in.** When a blocked app is shielded, tap to explain why you need it. Depending on your reason, the time of day, bedtime rules, and your strictness level (1–5), your gatekeeper grants a short **Pass**, starts a **Hold (Cooldown)**, or asks a quick follow-up question.
+- **Your own gatekeeper.** Pick a custom name, choose a personality (*Gentle*, *Direct*, or *Humorous*), and dial in strictness from 1 to 5.
+- **Real friction against impulse.** Tightening rules takes effect immediately. Loosening strictness, raising limits, relaxing bedtime, or turning off tamper protection waits 24 hours—so a weak moment cannot undo your setup.
+- **Tamper protection.** Optionally block app removal and enforce automatic date and time to keep limits honest.
+- **Emergency Pass.** Need immediate access without a chat? Unlock blocked apps for 30 minutes up to 24 hours at any time, while tamper protection stays active.
+- **Focus Sessions.** Run a Sprint, Pomodoro, Deep Work, or custom timer that strictly blocks distractions until the timer finishes.
+- **English and German**, built natively for iOS.
 
 ## Requirements
 
-- **iOS 26.0 or later** (built for iOS 26 / iOS 27 with Apple Intelligence enabled for on-device `FoundationModels`).
-- **Xcode 26+**, **XcodeGen**, and an **Apple Developer account** with the `Family Controls` capability to sign and install on a physical iPhone.
+- **iPhone with iOS 26 or later** (supports iOS 27) and **Apple Intelligence** enabled for on-device check-ins.
 
-## Building on macOS
+---
 
-```sh
-brew install xcodegen
-xcodegen generate --spec App/project.yml
-open App/ImpulseGate.xcodeproj
-```
-
-Select your Apple Developer Team on `ImpulseGate` and its three extensions (`ShieldConfigurationExtension`, `ShieldActionExtension`, `DeviceActivityMonitorExtension`), ensure the shared App Group (`group.at.leonhorner.impulsegate`) and `Family Controls` capability are enabled, and run on your iPhone.
-
-## Repository layout
-
-| Path | Content |
-| --- | --- |
-| `Core/` | Platform-independent Swift package (`ImpulseGateCore`): policy engine, cooling-off logic, prompt builder, decision guardrails, focus session state machine, and deterministic unit tests |
-| `App/` | Native SwiftUI iOS app, `SharedScreenTime` App Group store, Screen Time extensions, and `project.yml` (XcodeGen) |
-| `docs/` | [Architecture & decisions](docs/architecture.md), [privacy policy](docs/privacy.md) |
-
-## License
-
-[GNU Affero General Public License v3.0](LICENSE).
+*Open source under [AGPL-3.0](LICENSE) · [Privacy](docs/privacy.md) · [Developer guide](docs/development.md)*

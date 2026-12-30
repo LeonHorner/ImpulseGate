@@ -23,6 +23,7 @@ jobs:
     outputs:
       core: ${{ github.event_name == 'pull_request' && steps.filter.outputs.core == 'true' || github.event_name == 'push' && steps.reuse.outputs.reused != 'true' }}
       app: ${{ github.event_name == 'pull_request' && steps.filter.outputs.app == 'true' || github.event_name == 'push' && steps.reuse.outputs.reused != 'true' }}
+      android: ${{ github.event_name == 'pull_request' && steps.filter.outputs.android == 'true' || github.event_name == 'push' && (steps.reuse.outputs.reused != 'true' || steps.android-cache.outputs.cache-hit != 'true') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,6 +45,7 @@ jobs:
           {
             echo "core=$(matches "^Core/|$ci")"
             echo "app=$(matches "^(App|Core)/|$ci")"
+            echo "android=$(matches "^Android/|$ci")"
           } | tee -a "$GITHUB_OUTPUT"
       - name: Look for the result of the merged pull request
         id: reuse
@@ -53,9 +55,21 @@ jobs:
             Core tests
             Swift format
             App build
+            Android build & tests
+            Android lint & APK
+      - name: Look for the Android dependencies in the cache
+        id: android-cache
+        if: github.event_name == 'push'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+            ~/.m2/repository
+          key: android-tests-${{ hashFiles('Android/**/*.gradle.kts', 'Android/gradle/wrapper/gradle-wrapper.properties') }}
+          lookup-only: true
 
   core:
-    # Domain logic stays free of Apple-only frameworks and runs on Linux.
     name: Core tests
     needs: changes
     if: needs.changes.outputs.core == 'true'
@@ -88,8 +102,6 @@ jobs:
       - run: swift format lint --strict --parallel --recursive Core App
 
   app:
-    # Generates the Xcode project from App/project.yml, builds the app and all
-    # extensions without signing, and runs unit tests on the iOS Simulator.
     name: App build
     needs: changes
     if: needs.changes.outputs.app == 'true'
@@ -147,6 +159,66 @@ jobs:
             COMPILER_INDEX_STORE_ENABLE=NO \
             test-without-building
 
+  android:
+    name: Android build & tests
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: Android
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Cache Gradle and dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+            ~/.m2/repository
+          key: android-tests-${{ hashFiles('Android/**/*.gradle.kts', 'Android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: android-tests-
+      - name: Check format and run Android tests
+        run: |
+          if [ -n "${JAVA_HOME_21_X64:-}" ]; then
+            export JAVA_HOME="$JAVA_HOME_21_X64"
+            export PATH="$JAVA_HOME/bin:$PATH"
+          fi
+          java -version
+          ./gradlew --no-daemon spotlessCheck :core:test :app:testDebugUnitTest
+
+  android-lint:
+    name: Android lint & APK
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: Android
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Cache Gradle and dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+            ~/.m2/repository
+          key: android-lint-${{ hashFiles('Android/**/*.gradle.kts', 'Android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: android-lint-
+      - name: Run Lint and assemble debug APK
+        run: |
+          if [ -n "${JAVA_HOME_21_X64:-}" ]; then
+            export JAVA_HOME="$JAVA_HOME_21_X64"
+            export PATH="$JAVA_HOME/bin:$PATH"
+          fi
+          java -version
+          ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx6g -Dfile.encoding=UTF-8" :app:lintDebug :app:assembleDebug
+
   agent-skills:
     name: Agent skill pointers
     runs-on: ubuntu-24.04
@@ -183,7 +255,6 @@ jobs:
           config-file: ./.github/dependency-review-config.yml
 
   ci:
-    # Single required status check that aggregates all jobs.
     name: ci
     if: always()
     needs:
@@ -191,6 +262,8 @@ jobs:
       - core
       - swift-format
       - app
+      - android
+      - android-lint
       - agent-skills
       - secrets
       - dependency-review

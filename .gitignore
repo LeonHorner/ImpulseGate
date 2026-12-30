@@ -15,6 +15,16 @@ DerivedData/
 *.dSYM.zip
 *.dSYM
 
+# Android / Gradle build artifacts
+Android/.gradle/
+Android/local.properties
+Android/**/build/
+*.apk
+*.aab
+*.keystore
+*.jks
+*.p12
+
 # OS & editor files
 .DS_Store
 *.swp

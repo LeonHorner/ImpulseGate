@@ -1,39 +1,37 @@
 # Development
 
-## Requirements
+## iOS (macOS)
 
-- **macOS** with **Xcode 26+** and **XcodeGen** (`brew install xcodegen`)
-- An **Apple Developer account** with the `Family Controls` capability to sign and install on a physical iPhone (Screen Time shielding and on-device `FoundationModels` require real hardware for full verification)
+- **Requirements:** macOS with Xcode 26+, XcodeGen (`brew install xcodegen`), and an Apple Developer account with the `Family Controls` capability to sign and install on a physical iPhone.
+- **Generate & build:**
+  ```sh
+  xcodegen generate --spec App/project.yml
+  open App/ImpulseGate.xcodeproj
+  ```
+  Select your Apple Developer Team on `ImpulseGate` and its three extensions (`ShieldConfigurationExtension`, `ShieldActionExtension`, `DeviceActivityMonitorExtension`).
 
-## Generating & building the iOS project
+## Android (Linux, macOS, Windows)
 
-```sh
-brew install xcodegen
-xcodegen generate --spec App/project.yml
-open App/ImpulseGate.xcodeproj
-```
-
-Select your Apple Developer Team on `ImpulseGate` and its three extensions (`ShieldConfigurationExtension`, `ShieldActionExtension`, `DeviceActivityMonitorExtension`), ensure the shared App Group (`group.at.leonhorner.impulsegate`) and `Family Controls` capability are enabled, and run on your iPhone.
+- **Requirements:** JDK 21 and Android SDK (API 35 / compileSdk 37).
+- **Format, test, lint, and build APK:**
+  ```sh
+  cd Android
+  ./gradlew --no-daemon spotlessCheck :core:test :app:testDebugUnitTest
+  ./gradlew --no-daemon :app:lintDebug :app:assembleDebug
+  ```
 
 ## Repository layout
 
 | Path | Content |
 | --- | --- |
-| `Core/` | Platform-independent Swift package (`ImpulseGateCore`): policy engine, cooling-off logic, prompt builder, decision guardrails, focus session state machine, and deterministic unit tests |
-| `App/` | Native SwiftUI iOS app, `SharedScreenTime` App Group store, Screen Time extensions, and `project.yml` (XcodeGen) |
+| `Core/` | Swift package (`ImpulseGateCore`): policy engine, cooling-off logic, prompt builder, guardrails, focus engine, and unit tests |
+| `App/` | Native SwiftUI iOS app, `SharedScreenTime`, Screen Time extensions, and `project.yml` (XcodeGen) |
+| `Android/` | Native Android app (Kotlin, Jetpack Compose, ML Kit GenAI Prompt / Gemini Nano, Accessibility & Device Admin services) and Kotlin `:core` module |
 | `docs/` | [Architecture & decisions](architecture.md), [privacy policy](privacy.md) |
 
 ## Local checks
 
-- Domain package (`Core/`):
-  ```sh
-  cd Core && swift build -Xswiftc -warnings-as-errors && swift test
-  ```
-- Formatting:
-  ```sh
-  swift format lint --strict --parallel --recursive Core App
-  ```
-- Agent skill pointers:
-  ```sh
-  node .agents/sync-skills.mjs --check
-  ```
+- Swift Core: `cd Core && swift build -Xswiftc -warnings-as-errors && swift test`
+- Swift Format: `swift format lint --strict --parallel --recursive Core App`
+- Android: `cd Android && ./gradlew --no-daemon spotlessCheck :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`
+- Agent skill pointers: `node .agents/sync-skills.mjs --check`

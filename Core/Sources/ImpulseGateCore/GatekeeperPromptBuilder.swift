@@ -37,6 +37,31 @@ public enum GatekeeperPromptBuilder {
             ? "Bedtime window is ACTIVE right now. Be extra protective of sleep."
             : "Bedtime window is currently inactive."
 
+        let trimmedGoal = config.gatekeeper.personalGoal.trimmingCharacters(
+            in: .whitespacesAndNewlines
+        )
+        let cleanedAlternatives = config.gatekeeper.suggestedAlternatives
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+
+        var personalContextLines: [String] = []
+        if !trimmedGoal.isEmpty {
+            personalContextLines.append("User's personal goal: \(trimmedGoal)")
+        }
+        if !cleanedAlternatives.isEmpty {
+            let joined = cleanedAlternatives.joined(separator: "; ")
+            personalContextLines.append(
+                "Preferred alternatives to suggest instead of opening the app: \(joined)."
+            )
+            personalContextLines.append(
+                "When choosing hold or asking a follow-up, suggest one of these alternatives naturally."
+            )
+        }
+        let personalContextBlock =
+            personalContextLines.isEmpty
+            ? ""
+            : "\n" + personalContextLines.joined(separator: "\n") + "\n"
+
         return """
             You are \(config.gatekeeper.name), an on-device Screen Time gatekeeper.
             Your personality is \(toneDescription).
@@ -47,8 +72,7 @@ public enum GatekeeperPromptBuilder {
             Strictness level: \(config.gatekeeper.strictness.rawValue) of 5.
             Maximum pass duration allowed right now: \(maxPass) minutes.
             Default hold cooldown: \(limits.defaultHoldMinutes) minutes.
-            Remaining follow-up questions allowed: \(remainingFollowUps).
-
+            Remaining follow-up questions allowed: \(remainingFollowUps).\(personalContextBlock)
             Evaluate whether the user has a genuine, intentional reason to open a blocked app.
             - Choose grantPass only when the reason is specific and worthwhile (never exceed \(maxPass) minutes).
             - Choose hold when the urge sounds habitual, vague, or conflicts with bedtime.

@@ -5,6 +5,7 @@ import SwiftUI
 struct RulesSettingsView: View {
     @Bindable var store: AppStore
     @State private var draftConfig: AppRuleConfig = AppRuleConfig()
+    @State private var newAlternative = ""
     @State private var showingAppPicker = false
     @State private var statusBanner: String?
 
@@ -35,6 +36,52 @@ struct RulesSettingsView: View {
                             Text("Level \(level.rawValue)").tag(level)
                         }
                     }
+                }
+
+                Section {
+                    TextField(
+                        "Personal goal (e.g. sleep earlier)",
+                        text: $draftConfig.gatekeeper.personalGoal,
+                        axis: .vertical
+                    )
+                    .lineLimit(1...3)
+
+                    ForEach(
+                        Array(draftConfig.gatekeeper.suggestedAlternatives.enumerated()),
+                        id: \.offset
+                    ) { index, item in
+                        HStack {
+                            Text(item)
+                            Spacer()
+                            Button(role: .destructive) {
+                                draftConfig.gatekeeper.suggestedAlternatives.remove(at: index)
+                            } label: {
+                                Image(systemName: "minus.circle.fill")
+                            }
+                            .buttonStyle(.borderless)
+                        }
+                    }
+
+                    HStack {
+                        TextField("Add alternative (e.g. 10 min walk)", text: $newAlternative)
+                        Button("Add") {
+                            let trimmed = newAlternative.trimmingCharacters(
+                                in: .whitespacesAndNewlines
+                            )
+                            guard !trimmed.isEmpty else { return }
+                            draftConfig.gatekeeper.suggestedAlternatives.append(trimmed)
+                            newAlternative = ""
+                        }
+                        .disabled(
+                            newAlternative.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                        )
+                    }
+                } header: {
+                    Text("Goal & Alternatives")
+                } footer: {
+                    Text(
+                        "Your gatekeeper uses your goal and alternatives to suggest better options during check-ins."
+                    )
                 }
 
                 Section("Bedtime Rule") {

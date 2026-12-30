@@ -26,15 +26,21 @@ public struct GatekeeperProfile: Codable, Sendable, Equatable {
     public var name: String
     public var personality: GatekeeperPersonality
     public var strictness: StrictnessLevel
+    public var personalGoal: String
+    public var suggestedAlternatives: [String]
 
     public init(
         name: String = "Atlas",
         personality: GatekeeperPersonality = .direct,
-        strictness: StrictnessLevel = .balanced
+        strictness: StrictnessLevel = .balanced,
+        personalGoal: String = "",
+        suggestedAlternatives: [String] = []
     ) {
         self.name = name
         self.personality = personality
         self.strictness = strictness
+        self.personalGoal = personalGoal
+        self.suggestedAlternatives = suggestedAlternatives
     }
 }
 

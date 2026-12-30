@@ -201,13 +201,15 @@ struct PolicyEngineTests {
         #expect(longPass.expiresAt == now.addingTimeInterval(1440 * 60))
     }
 
-    @Test("Prompt builder includes custom name, language, and strictness")
+    @Test("Prompt builder includes custom name, language, goal, alternatives, and strictness")
     func promptBuilderOutput() {
         let config = AppRuleConfig(
             gatekeeper: GatekeeperProfile(
                 name: "Klara",
                 personality: .humorous,
-                strictness: .firm
+                strictness: .firm,
+                personalGoal: "Read more before sleep",
+                suggestedAlternatives: ["Read 10 pages", "Drink a glass of water"]
             )
         )
         let prompt = GatekeeperPromptBuilder.systemInstructions(
@@ -221,6 +223,11 @@ struct PolicyEngineTests {
         #expect(prompt.contains("Respond in German."))
         #expect(prompt.contains("Strictness level: 4 of 5."))
         #expect(prompt.contains("Remaining follow-up questions allowed: 1."))
+        #expect(prompt.contains("User's personal goal: Read more before sleep"))
+        #expect(prompt.contains("Read 10 pages; Drink a glass of water"))
+
+        let base = AppRuleConfig(gatekeeper: GatekeeperProfile(strictness: .firm))
+        #expect(!PolicyEngine.isLoosening(from: base, to: config))
     }
 
     @Test("Focus session supports start, pause, resume, and expiry")

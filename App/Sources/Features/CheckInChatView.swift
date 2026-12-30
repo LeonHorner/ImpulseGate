@@ -141,12 +141,19 @@ struct CheckInChatView: View {
                 draftMessage = ""
                 let languageCode = locale.language.languageCode?.identifier ?? "en"
                 Task {
-                    await store.submitCheckInMessage(text, languageCode: languageCode)
+                    let succeeded = await store.submitCheckInMessage(
+                        text,
+                        languageCode: languageCode
+                    )
+                    if !succeeded && draftMessage.isEmpty {
+                        draftMessage = text
+                    }
                 }
             } label: {
                 Image(systemName: "arrow.up.circle.fill")
                     .font(.title2)
             }
+            .accessibilityLabel("Send message")
             .disabled(
                 draftMessage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                     || store.isEvaluatingChat

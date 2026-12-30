@@ -256,4 +256,77 @@ struct PolicyEngineTests {
         )
         #expect(!FocusSessionEngine.isActive(resumed, at: start.addingTimeInterval(2200)))
     }
+
+    @Test("Pending change stays pending one second before effectiveAt and activates at boundary")
+    func pendingChangeExactSecondBoundary() {
+        let start = Self.date(hour: 12, minute: 0, day: 10)
+        let current = AppRuleConfig(dailyLimitMinutes: 20)
+        var proposed = current
+        proposed.dailyLimitMinutes = 45
+        let effectiveAt = start.addingTimeInterval(24 * 3600)
+        let pending = PendingRuleChange(
+            proposed: proposed,
+            requestedAt: start,
+            effectiveAt: effectiveAt
+        )
+
+        let oneSecondBefore = PolicyEngine.resolvePendingChange(
+            current: current,
+            pending: pending,
+            now: effectiveAt.addingTimeInterval(-1)
+        )
+        #expect(oneSecondBefore.config == current)
+        #expect(oneSecondBefore.pending == pending)
+
+        let atBoundary = PolicyEngine.resolvePendingChange(
+            current: current,
+            pending: pending,
+            now: effectiveAt
+        )
+        #expect(atBoundary.config == proposed)
+        #expect(atBoundary.pending == nil)
+    }
+
+    @Test("Active hold overrides any AI grantPass decision until hold expires")
+    func activeHoldOverridesPassDecision() {
+        let now = Self.date(hour: 14, minute: 0)
+        let config = AppRuleConfig(gatekeeper: GatekeeperProfile(strictness: .relaxed))
+        let hold = ActiveHold(
+            startedAt: now.addingTimeInterval(-5 * 60),
+            expiresAt: now.addingTimeInterval(7 * 60),
+            reason: "Cooldown"
+        )
+
+        let decision = PolicyEngine.enforceGuardrails(
+            rawDecision: GatekeeperDecision(kind: .grantPass, minutes: 20, reply: "Wait"),
+            config: config,
+            now: now,
+            followUpsUsed: 0,
+            activeHold: hold,
+            calendar: Self.utcCalendar
+        )
+        #expect(decision.kind == .hold)
+        #expect(decision.minutes == 7)
+    }
+
+    @Test("Model clamping handles invalid TimeOfDay, daily limits, and equal bedtime bounds")
+    func modelBoundaryClamping() {
+        let lowTime = TimeOfDay(hour: -5, minute: -10)
+        #expect(lowTime == TimeOfDay(hour: 0, minute: 0))
+        let highTime = TimeOfDay(hour: 29, minute: 99)
+        #expect(highTime == TimeOfDay(hour: 23, minute: 59))
+
+        let lowConfig = AppRuleConfig(dailyLimitMinutes: 0)
+        #expect(lowConfig.dailyLimitMinutes == 1)
+        let highConfig = AppRuleConfig(dailyLimitMinutes: 9999)
+        #expect(highConfig.dailyLimitMinutes == 720)
+
+        let equalBedtime = BedtimeRule(
+            isEnabled: true,
+            start: TimeOfDay(hour: 22, minute: 0),
+            end: TimeOfDay(hour: 22, minute: 0)
+        )
+        #expect(equalBedtime.durationMinutes == 0)
+        #expect(!equalBedtime.contains(Self.date(hour: 22, minute: 0), calendar: Self.utcCalendar))
+    }
 }

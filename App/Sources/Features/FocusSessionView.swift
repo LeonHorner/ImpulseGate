@@ -21,8 +21,17 @@ struct FocusSessionView: View {
                     }
 
                     Section("Apps Blocked During Focus") {
-                        Button("Choose Focus Apps") {
+                        Button {
                             showingAppPicker = true
+                        } label: {
+                            LabeledContent("Choose Focus Apps") {
+                                Text(
+                                    store.focusSelectedItemCount == 0
+                                        ? "Default"
+                                        : "\(store.focusSelectedItemCount) selected"
+                                )
+                                .foregroundStyle(.secondary)
+                            }
                         }
                         Text(
                             "If empty, your default blocked apps are shielded during focus sessions."
@@ -52,6 +61,8 @@ struct FocusSessionView: View {
             VStack(spacing: 16) {
                 Text(String(format: "%02d:%02d", minutes, seconds))
                     .font(.system(size: 48, weight: .bold, design: .monospaced))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                     .frame(maxWidth: .infinity)
 
                 HStack(spacing: 12) {

@@ -4,12 +4,17 @@ import SwiftUI
 struct DashboardView: View {
     @Bindable var store: AppStore
     @State private var showingEmergencySheet = false
+    @State private var confirmingCancelPending = false
 
     var body: some View {
         NavigationStack {
             List {
                 if !store.isAuthorized {
                     authorizationSection
+                }
+
+                if store.selectedItemCount == 0 {
+                    setupAppsSection
                 }
 
                 statusSection
@@ -30,6 +35,19 @@ struct DashboardView: View {
                     store.activateEmergencyPass(durationMinutes: minutes)
                 }
             }
+            .confirmationDialog(
+                "Cancel pending rule loosening?",
+                isPresented: $confirmingCancelPending,
+                titleVisibility: .visible
+            ) {
+                Button("Cancel pending change", role: .destructive) {
+                    store.cancelPendingRuleChange()
+                }
+            } message: {
+                Text(
+                    "If you request to loosen your rules again later, a new 24-hour waiting period will start."
+                )
+            }
         }
     }
 
@@ -47,6 +65,23 @@ struct DashboardView: View {
                     }
                 }
                 .buttonStyle(.borderedProminent)
+            }
+            .padding(.vertical, 4)
+        }
+    }
+
+    private var setupAppsSection: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 8) {
+                Label("No apps selected yet", systemImage: "app.badge.checkmark")
+                    .font(.headline)
+                Text("Pick the distracting apps or categories you want ImpulseGate to guard.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Button("Choose apps in Rules") {
+                    store.selectedTab = .rules
+                }
+                .buttonStyle(.bordered)
             }
             .padding(.vertical, 4)
         }
@@ -104,7 +139,7 @@ struct DashboardView: View {
                 )
                 .font(.subheadline)
                 Button("Cancel pending change", role: .destructive) {
-                    store.cancelPendingRuleChange()
+                    confirmingCancelPending = true
                 }
             }
         }
@@ -145,10 +180,13 @@ struct DashboardView: View {
                             .font(.subheadline)
                             .lineLimit(2)
                         Spacer()
-                        Text(
+                        Label(
                             entry.decision.kind == .grantPass
-                                ? "+\(entry.decision.minutes)m"
-                                : "Hold \(entry.decision.minutes)m"
+                                ? "Pass +\(entry.decision.minutes)m"
+                                : "Hold \(entry.decision.minutes)m",
+                            systemImage: entry.decision.kind == .grantPass
+                                ? "checkmark.circle"
+                                : "hourglass"
                         )
                         .font(.caption.bold())
                         .foregroundStyle(entry.decision.kind == .grantPass ? .green : .orange)

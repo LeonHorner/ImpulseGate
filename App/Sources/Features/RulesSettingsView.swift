@@ -13,8 +13,17 @@ struct RulesSettingsView: View {
         NavigationStack {
             Form {
                 Section("Blocked Apps & Daily Limit") {
-                    Button("Select Apps & Categories") {
+                    Button {
                         showingAppPicker = true
+                    } label: {
+                        LabeledContent("Select Apps & Categories") {
+                            Text(
+                                store.selectedItemCount == 0
+                                    ? "None"
+                                    : "\(store.selectedItemCount) selected"
+                            )
+                            .foregroundStyle(.secondary)
+                        }
                     }
                     Stepper(
                         "Daily limit: \(draftConfig.dailyLimitMinutes) min",
@@ -59,6 +68,7 @@ struct RulesSettingsView: View {
                                 Image(systemName: "minus.circle.fill")
                             }
                             .buttonStyle(.borderless)
+                            .accessibilityLabel("Remove \(item)")
                         }
                     }
 
@@ -87,15 +97,15 @@ struct RulesSettingsView: View {
                 Section("Bedtime Rule") {
                     Toggle("Enable Bedtime", isOn: $draftConfig.bedtime.isEnabled)
                     if draftConfig.bedtime.isEnabled {
-                        Stepper(
-                            "Start hour: \(draftConfig.bedtime.start.hour):00",
-                            value: $draftConfig.bedtime.start.hour,
-                            in: 0...23
+                        DatePicker(
+                            "Start",
+                            selection: bedtimeBinding(for: \.start),
+                            displayedComponents: .hourAndMinute
                         )
-                        Stepper(
-                            "End hour: \(draftConfig.bedtime.end.hour):00",
-                            value: $draftConfig.bedtime.end.hour,
-                            in: 0...23
+                        DatePicker(
+                            "End",
+                            selection: bedtimeBinding(for: \.end),
+                            displayedComponents: .hourAndMinute
                         )
                     }
                 }
@@ -148,6 +158,30 @@ struct RulesSettingsView: View {
                 )
             )
         }
+    }
+
+    private func bedtimeBinding(for keyPath: WritableKeyPath<BedtimeRule, TimeOfDay>) -> Binding<
+        Date
+    > {
+        Binding(
+            get: {
+                let time = draftConfig.bedtime[keyPath: keyPath]
+                var components = Calendar.current.dateComponents(
+                    [.year, .month, .day],
+                    from: store.currentDate
+                )
+                components.hour = time.hour
+                components.minute = time.minute
+                return Calendar.current.date(from: components) ?? store.currentDate
+            },
+            set: { newDate in
+                let components = Calendar.current.dateComponents([.hour, .minute], from: newDate)
+                draftConfig.bedtime[keyPath: keyPath] = TimeOfDay(
+                    hour: components.hour ?? 0,
+                    minute: components.minute ?? 0
+                )
+            }
+        )
     }
 
     private func applyDraft() {

@@ -56,6 +56,18 @@ public final class AppStore {
         nowProvider()
     }
 
+    public var selectedItemCount: Int {
+        selection.applicationTokens.count
+            + selection.categoryTokens.count
+            + selection.webDomainTokens.count
+    }
+
+    public var focusSelectedItemCount: Int {
+        focusSelection.applicationTokens.count
+            + focusSelection.categoryTokens.count
+            + focusSelection.webDomainTokens.count
+    }
+
     public func refreshState() {
         let now = nowProvider()
         var current = stateStore.load()
@@ -188,12 +200,14 @@ public final class AppStore {
         lastErrorMessage = nil
     }
 
-    public func submitCheckInMessage(_ text: String, languageCode: String = "en") async {
+    @discardableResult
+    public func submitCheckInMessage(_ text: String, languageCode: String = "en") async -> Bool {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, !isEvaluatingChat else { return }
+        guard !trimmed.isEmpty, !isEvaluatingChat else { return false }
 
         let now = nowProvider()
-        chatMessages.append(ChatMessage(role: .user, text: trimmed, timestamp: now))
+        let userMessage = ChatMessage(role: .user, text: trimmed, timestamp: now)
+        chatMessages.append(userMessage)
         isEvaluatingChat = true
         lastErrorMessage = nil
         defer { isEvaluatingChat = false }
@@ -240,8 +254,11 @@ public final class AppStore {
                 appendHistory(reason: trimmed, decision: decision, now: now)
                 persistAndSync()
             }
+            return true
         } catch {
+            chatMessages.removeAll { $0.id == userMessage.id }
             lastErrorMessage = error.localizedDescription
+            return false
         }
     }
 
